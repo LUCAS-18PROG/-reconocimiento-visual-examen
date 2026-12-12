@@ -1,0 +1,266 @@
+GUIA DE CODIGOS - EXAMEN LIBRE DE RECONOCIMIENTO VISUAL (parte practica)
+========================================================================
+La parte practica es a carpeta abierta (sin internet ni IA en el examen):
+usa esta guia + los notebooks de esta carpeta para REUTILIZAR codigo y
+adaptarlo cambiando texto, colores, coordenadas e imagenes.
+
+Como trabaja casi todo el curso (patron que se repite):
+  1) importar cv2 / numpy / matplotlib.pyplot
+  2) cargar o crear la imagen
+  3) convertir BGR -> RGB si la mostras con plt.imshow
+  4) aplicar la operacion (dibujar, convertir, mezclar, detectar...)
+  5) mostrar con plt.imshow (...) y plt.show() en Colab / en Jupyter
+
+Errores tipicos a evitar (ver checklist al final).
+
+========================================================================
+PARTE A - TUS 8 NOTEBOOKS DE ESTA CARPETA (ya completos y ejecutados)
+========================================================================
+
+01_dibujar_en_una_imagen.ipynb
+  Imagen negra con numpy + circulo, linea y rectangulo.
+    imagen = np.zeros(shape=(500, 500, 3), dtype=np.uint8)
+    cv2.circle(imagen, center=(150,120), radius=55, color=(255,0,0), thickness=7)
+    cv2.line(imagen, pt1=(50,245), pt2=(450,245), color=(0,150,200), thickness=7)
+    cv2.rectangle(imagen, pt1=(450,425), pt2=(325,300), color=(148,0,190), thickness=7)
+    plt.imshow(imagen)
+  OJO colores OpenCV = BGR: (255,0,0) es AZUL, (0,255,0) verde, (0,0,255) rojo.
+  Para variar un ejercicio: cambiar centro/radio/puntos y colores.
+
+02_escribir_en_una_imagen.ipynb        <-- COMPLETADO (faltaba el 2do poligono)
+  Texto + poligonos.
+    fuente = cv2.FONT_HERSHEY_SIMPLEX
+    cv2.putText(imagen, text="Maci", org=(20,80), fontFace=fuente,
+                fontScale=2, color=(0,255,0), thickness=3, lineType=cv2.LINE_8)
+    vertices = np.array([[100,250],[100,450],[300,450],[300,50]], dtype=np.int32)
+    puntos = vertices.reshape((-1, 1, 2))
+    cv2.polylines(imagen, [puntos], isClosed=True, color=(255,255,255), thickness=5)
+    plt.imshow(imagen)
+  ¿Por que reshape(-1,1,2)? polylines espera los puntos con forma (N,1,2):
+  N puntos, cada uno con su par (x,y). vertices viene (4,2) y el reshape
+  lo pasa a (4,1,2) sin cambiar valores; el -1 calcula solo esa dimension (=4).
+
+03_superponer_imagenes.ipynb  (adaptado sin Drive; imagenes en esta carpeta)
+  Leer 2 imagenes, resize, recorte, mezcla y superposicion:
+    imagen_1 = cv2.cvtColor(cv2.imread('chuno.png'), cv2.COLOR_BGR2RGB)
+    imagen_1 = cv2.resize(imagen_1, (1920, 1280))   # ojo: resize es (ancho, alto)
+    imagen_2 = cv2.resize(imagen_2, (1920, 300))
+    recorte = imagen_1[:300]                        # primeras 300 filas (alto)
+    mezcla = cv2.addWeighted(recorte, 0.5, imagen_2, 0.5, 0)
+    imagen_1[:300] = mezcla                         # reemplazar el fragmento
+  Regla: para mezclar/superponer, ambas imagenes deben medir IGUAL.
+
+04_gradientes_y_contornos.ipynb  (adaptado: imagen local imagen_grilla.png)
+  Bordes con Sobel y Laplaciano sobre la imagen en grises:
+    img = cv2.imread('imagen_grilla.png', cv2.IMREAD_GRAYSCALE)
+    sobel_x = cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=3)  # bordes verticales
+    sobel_y = cv2.Sobel(img, cv2.CV_64F, 0, 1, ksize=3)  # bordes horizontales
+    sobel_x = cv2.convertScaleAbs(sobel_x)               # float -> 0..255 visible
+    combinado = cv2.addWeighted(sobel_x, 0.5, sobel_y, 0.5, 0)
+    laplacian = cv2.convertScaleAbs(cv2.Laplacian(img, cv2.CV_64F))
+  Sobel (1,0) destaca lineas verticales; (0,1) las horizontales.
+
+05_efectos_erosion_y_ruido.ipynb
+  Erosion de texto, ruido sal, apertura y gradiente morfologico.
+  OJO (corregido): la imagen va en uint8 o putText falla.
+    imagen = np.zeros((300,600), dtype=np.uint8)
+    cv2.putText(imagen, 'LUCAS', (50,200), cv2.FONT_HERSHEY_SIMPLEX, 5, (255,255,255), 8)
+    kernel = np.ones((5,5), np.uint8)
+    erosion = cv2.erode(imagen, kernel, iterations=1)
+    ruido: mascara = np.random.rand(*imagen.shape) < 0.05 ; img[mascara] = 255
+    sin_ruido = cv2.morphologyEx(img_ruido, cv2.MORPH_OPEN, kernel)     # saca el ruido
+    contorno = cv2.morphologyEx(imagen, cv2.MORPH_GRADIENT, kernel)     # solo bordes
+
+06_trabajo_reconocimiento_visual.ipynb
+  Integrador: texto (fuente SCRIPT) + poligono. Misma tecnica que el 02.
+  Incluye la respuesta del "¿por que reshape?" escrita en el notebook.
+
+07_imagenes_como_arrays_II.ipynb  (adaptado sin Drive; usa perro.jpg de aca)
+  De imagen a array con PIL/numpy y separacion de canales RGB:
+    mi_imagen = Image.open('perro.jpg')
+    arr = np.asarray(mi_imagen)            # forma (alto, ancho, 3)
+    rojo  = arr[:,:,0] ; verde = arr[:,:,1] ; azul = arr[:,:,2]
+    plt.imshow(rojo, cmap='gray')
+    transpuesta = np.transpose(verde)      # filas<->columnas
+  De matriz a imagen: plt.imshow(matriz) muestra el array como imagen.
+
+08_dibujar_figuras_practica.ipynb (era "Untitled4")
+  Practica extra: linea vertical, circulo y rectangulo sobre imagen negra.
+
+========================================================================
+PARTE B - MAPA DEL MATERIAL DEL ANO (todo material del ano, 05 a 30)
+========================================================================
+05_Arrays_en_Python_II [BLANK]  (corre tal cual, sin imagenes)
+  np.array(lista), arreglo[indice], np.arange(inicio, fin, paso),
+  np.zeros((5,3)), np.ones((5,3)), np.random.randint(0,100,50),
+  .max()/.min()/.argmax()/.argmin(), .shape, reshape(5,10),
+  acceso 2D matriz[fila, columna] y slicing.
+07_Imagenes_como_Arrays_II [BLANK]  (el de esta carpeta es el 07 adaptado)
+  Igual que el 07 de arriba, pero el [BLANK] abre "mickey parcial.jpg"
+  y al final "perro respuesta.jpg" (canal 0 en gris). Misma tecnica.
+10_OpenCV_Introduccion_II [BLANK]
+  Leer foto: img = cv2.imread('perro.jpg')  -> shape (alto, ancho, canales)
+  OpenCV lee en BGR; matplotlib muestra en RGB:
+    img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+  Gris directo: cv2.imread('perro.jpg', cv2.IMREAD_GRAYSCALE) -> shape 2D.
+11_Manipulacion_de_Imagenes [BLANK]
+  resize a medida exacta: cv2.resize(img, (600,500))     # (ancho, alto)!
+  resize por factor:      cv2.resize(img, (0,0), fx=0.5, fy=0.5)
+  espejos: cv2.flip(img, 1) horizontal | flip(img, 0) vertical | flip(img, -1) ambos
+  guardar: volver a BGR (COLOR_RGB2BGR) y cv2.imwrite('perro_dado_vuelta.jpg', img)
+17_Conversiones_de_colores [BLANK]
+  COLOR_BGR2RGB | COLOR_BGR2HSV | COLOR_BGR2HLS  (cvtColor + imshow cada una)
+18_a_Histograma_de_colores
+  OJO: en el material este notebook tiene celdas VACIAS donde va el codigo
+  de histograma. Snippet para completarlo:
+    histo = cv2.calcHist([imagen], [canal], None, [256], [0,256])
+    plt.plot(histo)   # repetir con canal 0, 1 y 2 (B, G, R), o los 3 juntos
+18_b_Imagenes_binarias
+  Gris + umbral en el punto medio:
+    _, binaria = cv2.threshold(gris, 255/2, 255, cv2.THRESH_BINARY)
+    _, inversa = cv2.threshold(gris, 255/2, 255, cv2.THRESH_BINARY_INV)
+  threshold devuelve (umbral_usado, imagen) -> por eso "mitad, imagen = ...".
+19_a_Mostrar_en_varios_tamanos
+  plt.figure(figsize=(20,20)) vs (10,10): cambia el TAMANO EN PANTALLA,
+  no la imagen (img.shape no cambia). No confundir con cv2.resize.
+19_b_Mezclar_imagenes
+  BGR2RGB ambas -> resize a (1200,1200) -> addWeighted 0.5/0.5 y 0.8/0.2.
+19_c_Mezclar_2_imagenes_con_distinto_tamano
+  = el 03 de esta carpeta (resize header 1920x300, recorte [:300], mezcla
+  0.4/0.6, asignacion al fragmento).
+20_Gradientes_y_contornos (version catedra, sudoku.jpg)
+  Como el 04, pero ksize=5 y suma Sobel SIN convertScaleAbs previo.
+21_Efectos_de_erosion (version catedra)
+  Como el 05, pero el ruido es randint(0,2)*255.
+  Pregunta del profe: ¿por que ruido * 255?
+  R: randint(low=0, high=2) solo genera 0 y 1; multiplicar por 255 lo
+  lleva a 0 y 255 (blanco/negro puros), que es el ruido "sal" visible.
+22_Capturar_Video (txt) / 23_Guardar_video / 24_Leer_video / 25_Dibujar_en_video
+  Patron unico:
+    cap = cv2.VideoCapture(0)                 # 0 = webcam; nombre = archivo
+    while True:
+        ok, frame = cap.read()
+        cv2.imshow('Video', frame)
+        if cv2.waitKey(1) & 0xFF == ord('q'): break
+    cap.release(); cv2.destroyAllWindows()    # SIEMPRE liberar al final
+  Guardar (23): VideoWriter('mi-video.mp4', fourcc(*'DIVX'), 20, (ancho,alto))
+                + grabador.write(frame) en cada vuelta.
+  Dibujar (25): dibujar el rectangulo SOBRE cada frame antes de imshow.
+  Preguntas del profe:
+   - ¿Por que 'DIVX' (23)? Es el fourcc: el codec que comprime el video
+     que VideoWriter va a escribir (cada codec define formato/contenedor).
+   - ¿Por que 20 (23)? Son los FPS de grabacion: cuantos frames por segundo.
+   - ¿waitKey(1) vs 25 (24)? waitKey(ms) espera ms por frame: 1 ms = lo mas
+     rapido posible (segun la PC); 25 ms ≈ 40 fps... en la practica 25 ms
+     hace la reproduccion mas lenta/pasada (el video se ve a camara lenta
+     o entrecortado) porque espera 25 ms entre frames.
+   - ¿Doble barra // (25)? Division ENTERA: ancho//4 da el entero de la
+     cuarta parte (sin decimales), ideal para tamanos de rectangulo.
+26_Deteccion_por_emparejamiento (template matching)
+  Buscar un fragmento (cara.jpg) dentro de una imagen completa (perro.jpg):
+    resultado = cv2.matchTemplate(imagen, fragmento, cv2.TM_CCOEFF_NORMED)
+    minVal, maxVal, minLoc, maxLoc = cv2.minMaxLoc(resultado)
+    alto, ancho = fragmento.shape[:2]
+    cv2.rectangle(imagen, maxLoc, (maxLoc[0]+ancho, maxLoc[1]+alto), (255,0,0), 8)
+  PREGUNTA del profe: ¿En que se basa TM_CCOEFF? ¿Que otros metodos hay?
+  R: matchTemplate desliza la plantilla sobre la imagen y en cada posicion
+  calcula una medida de similitud (un "mapa de calor").
+   - TM_CCOEFF: correlacion de coeficientes (resta el promedio de plantilla
+     e imagen en la ventana: es invariante a cambios de brillo constante).
+   - TM_CCOEFF_NORMED: lo mismo normalizado (-1..1): el MEJOR es maxVal/maxLoc.
+   - TM_CCORR / TM_CCORR_NORMED: correlacion cruzada sin restar promedios.
+   - TM_SQDIFF / TM_SQDIFF_NORMED: suma de diferencias al cuadrado; aca el
+     mejor es el MINIMO (minVal/minLoc).
+27_Deteccion_de_esquinas
+  Esquinas del tablero (tablero-ajedrez.png y ajedrez-real.jpg) en grises:
+    esquinas = cv2.goodFeaturesToTrack(gris, maxCorners=150, qualityLevel=0.01,
+                                       minDistance=10)
+    for esquina in esquinas:  # viene float: pasar a int para dibujar
+        x, y = int(esquina[0][0]), int(esquina[0][1])
+        cv2.circle(imagen, (x,y), 5, (0,255,0), -1)
+  Idea: esquinas = puntos donde cambian las dos direcciones (bordes de casillas).
+28_Deteccion_de_contornos (Canny)
+    cara = cv2.blur(cara, (5,5))                       # suaviza -> menos ruido
+    contorno = cv2.Canny(cara, threshold1=100, threshold2=100)
+  Umbrales mas bajos (100) marcan mas bordes pero tambien mas RUido;
+  mas altos (127) contornos mas limpios. Probar ambos y comparar (paso del notebook).
+29_Deteccion_por_caracteristicas (SIFT + FLANN)
+  Buscar la caja de cereal en la foto de la gondola:
+    sift = cv2.SIFT_create()
+    kp1, des1 = sift.detectAndCompute(fragmento, None)   # caja a detectar
+    kp2, des2 = sift.detectAndCompute(escena, None)      # gondola
+    flann = cv2.FlannBasedMatcher(dict(checks=50), dict())  # checks = precision/velocidad
+    matches = flann.knnMatch(des1, des2, k=2)
+  PREGUNTAS del profe:
+   - ¿Que devuelve SIFT_create()? Un detector SIFT; su detectAndCompute()
+     devuelve (keypoints, descriptores): puntos clave (ubicacion, tamano,
+     angulo) y un vector huella de 128 valores por punto.
+   - ¿Por que knnMatch con k=2? Para el TEST DE PROPORCION (Lowe): por cada
+     descriptor se piden los 2 mejores matches; se acepta el match solo si
+     el mejor es claramente mejor que el segundo:
+        e1, e2 = match (los 2 mejores)
+        if e1.distance < 0.75 * e2.distance: quedarse con e1
+     Asi se descartan matches ambiguos (misma textura en varios lugares).
+  Despues: dibujar lineas entre pares buenos (cv2.drawMatches) y/o marcar
+  la caja. Si no se ve el trazado, pasar una imagen a otro espacio de color.
+30_Deteccion_de_un_rostro
+    cascada = cv2.CascadeClassifier(cv2.data.haarcascades +
+                                     'haarcascade_frontalface_default.xml')
+    def detectar_rostro_frontal(imagen):
+        gris = cv2.cvtColor(imagen, cv2.COLOR_BGR2GRAY)
+        rostros = cascada.detectMultiScale(gris, 1.1, 5)
+        for (x,y,w,h) in rostros:
+            cv2.rectangle(imagen, (x,y), (x+w,y+h), (255,255,255), 2)
+        return imagen
+  Ojos: cascada haarcascade_eye.xml aplicada SOBRE el recorte de cada rostro.
+  PREGUNTAS: ¿Detecto todas las caras? Haar solo ve rostros frontales y bien
+  iluminados: falla perfiles, tapados u oscuridad (por eso en la foto familiar
+  puede no detectar alguno). ¿Sirven los ojos en la foto grupal? Si: primero
+  se recorta cada rostro detectado y dentro de ese recorte se buscan los ojos;
+  buscarlos en la foto completa falla por la cantidad de detalles.
+
+========================================================================
+PARTE C - SNIPPETS REUTILIZABLES (para copiar y adaptar)
+========================================================================
+Cargar y mostrar bien (siempre):
+    import cv2
+    import matplotlib.pyplot as plt
+    img = cv2.imread('perro.jpg')              # OpenCV lee en BGR
+    if img is None: print("No se encontro la imagen")
+    plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)); plt.title('...')
+
+Dibujar de todo (en BGR):
+    cv2.line(img, (x1,y1), (x2,y2), (0,255,0), 3)
+    cv2.circle(img, (cx,cy), radio, (255,0,0), 3)        # azul!
+    cv2.rectangle(img, (x,y), (x2,y2), (0,0,255), 3)     # rojo
+    cv2.putText(img, "TEXTO", (20,80), cv2.FONT_HERSHEY_SIMPLEX, 2, (0,255,0), 3)
+    cv2.polylines(img, [puntos.reshape(-1,1,2)], True, (255,255,255), 5)
+
+Template matching (26):
+    res = cv2.matchTemplate(escena, fragmento, cv2.TM_CCOEFF_NORMED)
+    _, maxv, _, maxloc = cv2.minMaxLoc(res)
+    h, w = fragmento.shape[:2]
+    cv2.rectangle(escena, maxloc, (maxloc[0]+w, maxloc[1]+h), (255,0,0), 3)
+
+Reconocer una persona (del proyecto de asistencia):
+    # detectar con Haar -> si hay exactamente 1 rosto, recortar ->
+    # embedding (vector) -> distancia coseno contra las referencias ->
+    # gana la menor distancia; aceptar solo si <= umbral.
+    def distancia_coseno(a, b):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        return 1 - float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+========================================================================
+CHECKLIST DE ERRORES FRECUENTES
+========================================================================
+- Colores al reves: OpenCV = BGR, matplotlib = RGB. Si se ve raro, cvtColor.
+- putText/dibujos fallan si la imagen no es uint8 (np.zeros sin dtype = float64).
+- cv2.resize recibe (ANCHO, ALTO); img.shape es (ALTO, ANCHO, canales).
+- imread devuelve None si la ruta no existe -> todo lo siguiente falla en
+  cascada (None.shape, cvtColor vacio...). Verificar la ruta primero.
+- En Windows, rutas con ñ/carteles raros rompen la lectura de modelos en
+  algunas funciones de OpenCV: usar nombres de archivo sin ñ para imagenes.
+- Video: si no se hace release() la camara queda tomada; waitKey(1) & 0xFF
+  es para que funcione la tecla 'q' en todos los teclados.
+- En Colab, las imagenes estaban en Drive (/content/drive/MyDrive/imagenes):
+  en el examen, verificar de donde sale cada imagen que usa el ejercicio.

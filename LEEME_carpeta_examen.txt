@@ -1,0 +1,97 @@
+CARPETA DE EXAMEN - RECONOCIMIENTO VISUAL (materia libre, parte practica)
+======================================================================
+Examen a carpeta abierta: estos notebooks ya estan EJECUTADOS (con
+resultados visibles) y corren SIN internet y SIN Google Colab/Drive.
+Para el examen: abri esta carpeta y usa estos archivos. En internet/IA
+no durante el examen (lo dijo el profe): con carpeta abierta alcanza.
+
+NOTEBOOKS (numerados por tema)
+------------------------------
+01_dibujar_en_una_imagen.ipynb
+  Crear imagen negra con numpy, mostrarla, dibujar circulo, linea y
+  rectangulo con cv2.circle / cv2.line / cv2.rectangle. Completo.
+
+02_escribir_en_una_imagen.ipynb
+  Escribir texto con cv2.putText y dibujar poligonos con cv2.polylines.
+  COMPLETADO: faltaba dibujar el segundo poligono (solo estaban definidos
+  los vertices). Se agregaron reshape + polylines + imshow, igual que el
+  primer poligono.
+
+03_superponer_imagenes.ipynb
+  Leer 2 imagenes, redimensionar (resize), recortar (slicing) y mezclar
+  con cv2.addWeighted (alpha 0.5). Adaptado: sin montar Drive; las
+  imagenes estan en esta misma carpeta. OJO: el archivo se llama
+  chuno.png (sin ñ) porque OpenCV en Windows no lee nombres con ñ.
+
+04_gradientes_y_contornos.ipynb
+  Sobel X, Sobel Y, suma ponderada (addWeighted) y Laplaciano
+  (cv2.Sobel / cv2.Laplacian + convertScaleAbs).
+  Adaptado: antes subia la imagen con files.upload() de Colab; ahora
+  carga imagen_grilla.png (grilla con numeros, generada, en esta carpeta).
+
+05_efectos_erosion_y_ruido.ipynb
+  Texto sobre fondo negro, erosion (cv2.erode), ruido sal y pimienta,
+  apertura morfologica (MORPH_OPEN) para quitar el ruido y gradiente
+  morfologico (MORPH_GRADIENT) para dejar solo el contorno.
+  Corregido: la imagen va en uint8 (dtype=np.uint8) porque putText lo exige.
+  (Habia dos copias identicas en trabajos realizados: quedo solo una.)
+
+06_trabajo_reconocimiento_visual.ipynb
+  Ejercicio integrador: texto con fuente script + poligono con polylines.
+  Respondida la pregunta "¿por que reshape(-1, 1, 2)?": polylines espera
+  los puntos con forma (N, 1, 2) (N puntos, cada uno con su par x,y);
+  vertices viene (4, 2) y reshape lo convierte a (4, 1, 2) sin cambiar
+  ningun valor. El -1 significa "calcula solo esta dimension" (= 4).
+
+07_imagenes_como_arrays_II.ipynb
+  De matriz a imagen y de imagen a array (numpy + PIL), canales RGB por
+  separado, transpose. Adaptado: sin cambio de carpeta a Drive; usa
+  perro.jpg de esta carpeta.
+  OJO: perro.jpg es una FOTO DE EJEMPLO (no esta la original de la
+  catedra). Si queres, reemplazala por una foto tuya guardada con el
+  mismo nombre perro.jpg y volve a ejecutar: el ejercicio es tuyo.
+
+08_dibujar_figuras_practica.ipynb
+  Practica extra de dibujo (linea, circulo, rectangulo). Era "Untitled4".
+
+IMAGENES QUE VAN CON LOS NOTEBOOKS (en esta misma carpeta)
+-----------------------------------------------------------
+perro.jpg          -> notebook 07 (foto de ejemplo, ver nota arriba)
+chuno.png          -> notebook 03 (imagen de ejemplo generada)
+header-bar.png     -> notebook 03 (barra superior generada, 1920x300)
+imagen_grilla.png  -> notebook 04 (grilla con numeros generada)
+
+CHEAT SHEET DE FUNCIONES (lo que mas sale en los ejercicios)
+------------------------------------------------------------
+- Crear imagen negra:      np.zeros((alto, ancho, 3), dtype=np.uint8)
+- Mostrar:                 plt.imshow(imagen)  (+ plt.title / plt.axis('off'))
+- Texto:                   cv2.putText(img, texto, (x,y), fuente, escala, color, grosor)
+- Figuras:                 cv2.line / cv2.circle / cv2.rectangle / cv2.polylines
+- Poligono:                vertices.reshape(-1, 1, 2) y polylines(..., isClosed=True)
+- Leer foto:               cv2.imread('foto.jpg') y cv2.cvtColor(..., COLOR_BGR2RGB)
+- Ver tamanio:             imagen.shape  (alto, ancho, canales)
+- Redimensionar:           cv2.resize(img, (ancho, alto))   <- ojo: (ancho, alto)
+- Recortar:                img[:300]  (primeras 300 filas) / img[fila1:[]] slicing
+- Mezclar dos imagenes:    cv2.addWeighted(img1, 0.5, img2, 0.5, 0)
+- Bordes Sobel:            cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=3) / (0, 1)
+- Contornos Laplaciano:    cv2.Laplacian(img, cv2.CV_64F)
+- Convertir gradiente:     cv2.convertScaleAbs(...)
+- Erosion:                 cv2.erode(img, kernel, iterations=1)  kernel=np.ones((5,5),np.uint8)
+- Quitar ruido:            cv2.morphologyEx(img, cv2.MORPH_OPEN, kernel)
+- Solo contorno:           cv2.morphologyEx(img, cv2.MORPH_GRADIENT, kernel)
+- Canales de una foto:     array[:,:,0] rojo, [:,:,1] verde, [:,:,2] azul
+- Pasar array a imagen:    plt.imshow(matriz) o Image.fromarray(matriz)
+
+QUE FALTA EN LA PC (no estaba en tu carpeta)
+--------------------------------------------
+El material de catedra completo (indices 1 a 41 segun el anuncio del
+6/12: 1-25 teorico + actividades primer cuatrimestre, 26-30 deteccion de
+patrones, 31-41 deteccion y reconocimiento facial) NO esta descargado
+en esta PC: en trabajos realizados solo habia estos notebooks. Si el
+profe puede sacar ejercicios de "trabajos practicos / actividades
+practicas / trabajos finales" de todo el año, conviene descargar esa
+carpeta completa desde el aula/Drive y agregarla aca.
+
+Los originales quedaron intactos en:
+  Descargas\trabajos reconocimiento visual\trabajos realizados\
+Esta carpeta (CARPETA_EXAMEN) tiene COPIAS adaptadas y ejecutadas.
